@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kubernetes &amp; Docker — un cours interactif</title>
+    <meta name="description" content="Un cours interactif sur Docker et Kubernetes : chaque idée est un schéma animé que l'on parcourt étape par étape — images, conteneurs, cluster, Pods, Deployments, Services et autoscaling." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta name="theme-color" content="#f4ebe0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..800&amp;display=swap" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // apply the saved theme and pick the layout before the first paint (same rule as fit() in app.js)
+      try { if (JSON.parse(localStorage.getItem('k8s:theme')) === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+      document.documentElement.dataset.layout = innerWidth >= 1200 && innerHeight >= 560 ? 'desktop' : 'stack';
+    </script>
+  </head>
+  <body>
+    <div class="window" id="window">
+      <header class="topbar">
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Ouvrir le menu du cours" aria-expanded="false" aria-controls="sidebar"><i data-ic="menu"></i></button>
+        <a class="brand" href="#/" aria-label="Kubernetes & Docker — accueil">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M12 3.2 21.6 8 12 12.8 2.4 8Z" fill="#a9c5e8" stroke="#1d1b18" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M2.4 8v7.6L12 20.4V12.8Z" fill="#cde0f5" stroke="#1d1b18" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M21.6 8v7.6L12 20.4V12.8Z" fill="#8fb3e0" stroke="#1d1b18" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M22.8 15.6 29.6 19 22.8 22.4 16 19Z" fill="#cfe3b2" stroke="#1d1b18" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M16 19v5.4l6.8 3.4V22.4Z" fill="#e2f2d7" stroke="#1d1b18" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M29.6 19v5.4l-6.8 3.4V22.4Z" fill="#b3d79f" stroke="#1d1b18" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand__name">Kubernetes <span>&amp; Docker</span></span>
+        </a>
+        <nav class="nav" id="nav" aria-label="Sections"></nav>
+        <button class="search" id="search-open" type="button" aria-label="Rechercher dans le cours" aria-keyshortcuts="Control+K">
+          <i data-ic="search"></i><span class="search__hint">Rechercher leçons &amp; concepts…</span><kbd>Ctrl K</kbd>
+        </button>
+        <button class="lang__btn" id="lang-btn" type="button" aria-label="Langue : français"><i data-ic="globe"></i><span>FR</span><i data-ic="chevD"></i></button>
+        <button class="theme-btn" id="theme-btn" type="button" aria-label="Passer au thème sombre"><i data-ic="moon"></i></button>
+        <a class="credit" href="https://designed-to-scale.vercel.app/" target="_blank" rel="noopener" title="Design d'après designed-to-scale">
+          <span class="credit__x" aria-hidden="true"><i data-ic="link"></i></span>
+          <span class="credit__text"><small>design d'après</small><b><span>designed-to-scale</span></b></span>
+        </a>
+      </header>
+
+      <div class="body">
+        <aside class="sidebar" id="sidebar" aria-label="Cours">
+          <nav class="drawer-nav" id="drawer-nav"></nav>
+          <div class="tree-root">
+            <i data-ic="folder"></i><span>Cours</span><span class="tree-root__meta" id="lesson-count"></span>
+            <button class="drawer-close" id="drawer-close" type="button" aria-label="Fermer le menu du cours"><i data-ic="x"></i></button>
+          </div>
+          <nav class="course" id="course"></nav>
+          <button class="progress card" id="progress" type="button">
+            <span class="progress__label">PROGRESSION</span><span class="progress__n" id="progress-n"></span><i data-ic="chevR"></i>
+            <span class="progress__bar"><span id="progress-bar"></span></span>
+          </button>
+        </aside>
+
+        <main class="sheet" id="main">
+          <div class="lesson-head" id="lesson-head"></div>
+          <section class="card stage" aria-label="Schéma animé">
+            <div class="stage__hud" id="hud"></div>
+            <div class="stage__tools">
+              <button class="btn-ghost" id="replay" type="button"><i data-ic="replay"></i>Rejouer</button>
+              <button class="btn-ghost" id="pause" type="button"><i data-ic="pause"></i>Pause</button>
+            </div>
+            <div class="stage__canvas"><svg class="stage-svg" id="stage-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img"></svg></div>
+            <div class="stage__legend" id="legend"></div>
+          </section>
+          <section class="card timeline" aria-label="Étapes de la leçon">
+            <div class="timeline__head"><span class="eyebrow">Dans cette leçon</span><span class="timeline__count" id="timeline-count"></span></div>
+            <div class="timeline__track" id="timeline"></div>
+          </section>
+        </main>
+
+        <aside class="rail">
+          <section class="card step-card" aria-live="polite">
+            <div class="step-card__head"><span class="eyebrow" id="step-n"></span><span class="tag" id="step-tag"></span></div>
+            <div class="step-card__scroll" id="step-body"></div>
+            <div class="step-nav">
+              <button class="btn-ghost" id="back" type="button"><i data-ic="arrowL"></i>Retour</button>
+              <button class="next btn-pop" id="next" type="button"><span id="next-label"></span><i data-ic="arrowR"></i></button>
+            </div>
+            <div class="keys"><i data-ic="keyboard"></i><kbd>←</kbd><kbd>→</kbd> étape · <kbd>R</kbd> rejouer · <kbd>Espace</kbd> pause</div>
+          </section>
+          <section class="card learn">
+            <span class="eyebrow">Ce que tu vas apprendre</span>
+            <ul id="learn"></ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div class="palette" id="palette" hidden>
+      <div class="palette__box" role="dialog" aria-modal="true" aria-label="Rechercher">
+        <label class="palette__field"><i data-ic="search"></i><input id="palette-input" type="text" placeholder="Pod, etcd, image, Service…" autocomplete="off" spellcheck="false" /><kbd>Échap</kbd></label>
+        <ul class="palette__list" id="palette-list"></ul>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <noscript><p style="max-width:560px;margin:15vh auto;padding:0 24px;font:15px/1.5 ui-monospace,monospace">Ce cours interactif a besoin de JavaScript.</p></noscript>
+    <script src="lessons.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
